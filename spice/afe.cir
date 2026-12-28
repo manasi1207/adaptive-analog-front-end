@@ -1,0 +1,43 @@
+* Adaptive analog conditioning demonstrator, 5 V supply.
+* Educational LM358-like model: not a vendor macromodel or medical device.
+VDD vcc 0 5
+VREF ref 0 1.25
+* Ramp amplitude from 4 mV to 35 mV at 2 s; 10 Hz synthetic signal.
+Vamp amp 0 PWL(0 0.004 1.99 0.004 2 0.035 4 0.035)
+Bin input 0 V=V(ref)+V(amp)*sin(2*3.14159265358979*10*time)
+* Input AC coupling: 0.48 Hz. Bias at 1.25 V.
+C_HP input hp 1u
+R_HP hp ref 330k
+* Channel A: voltage follower isolates RC sections.
+XBUF hp buf buf vcc 0 OPAMP_EDU
+* 40.8 Hz low pass.
+R_LP buf filt 3.9k
+C_LP filt ref 1u
+* Channel B: non-inverting adaptive amplifier.
+XGAIN filt fb out vcc 0 OPAMP_EDU
+RG fb ref 10k
+RF out fb 470k
+RALT out alt 120k
+S_GAIN alt fb env 0 GAIN_SWITCH
+.model GAIN_SWITCH SW(Ron=10 Roff=1e12 Vt=0.010 Vh=0.002)
+* Envelope detector: rectifier + RC smoothing. Thresholds ~8/12 mV.
+Babs absnode 0 V=abs(V(filt)-V(ref))
+R_ENV absnode env 100k
+C_ENV env 0 1.5u
+RL out ref 100k
+* Separate illustrative quiescent current budget for both channels.
+* Behavioral controlled sources do not model signal-dependent supply current.
+I_Q vcc 0 700u
+
+.subckt OPAMP_EDU plus minus out vcc vee
+* 100,000 DC open-loop gain; 10 Hz dominant pole => approx. 1 MHz GBW.
+Bdiff diff 0 V=100000*(V(plus)-V(minus))
+Rdom diff pole 1k
+Cdom pole 0 15.915u
+* Soft model does not represent slew rate, noise, common-mode distortion, or load-dependent swing.
+Bclip ideal 0 V=min(max(V(pole),V(vee)+0.02),V(vcc)-1.5)
+Rout ideal out 50
+.ends OPAMP_EDU
+
+.tran 50u 4 0 50u
+.end
