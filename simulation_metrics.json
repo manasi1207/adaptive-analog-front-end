@@ -1,0 +1,21 @@
+{
+  "low_input": {
+    "input_vpp": 0.008,
+    "filtered_vpp": 0.007764,
+    "output_vpp": 0.372494,
+    "effective_amp_gain": 47.977,
+    "envelope_mean_v": 0.00247,
+    "min_output_v": 1.062431,
+    "max_output_v": 1.434926
+  },
+  "high_input": {
+    "input_vpp": 0.07,
+    "filtered_vpp": 0.067941,
+    "output_vpp": 0.71738,
+    "effective_amp_gain": 10.559,
+    "envelope_mean_v": 0.021613,
+    "min_output_v": 0.890796,
+    "max_output_v": 1.608176
+  },
+  "modeled_quiescent_power_mw": 3.5
+}
